@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SENTINEL mark: a four-point sparkle with a smaller companion, ice-blue to gold. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M52,30L56.6,46.4L73,51L56.6,55.6L52,72L47.4,55.6L31,51L47.4,46.4Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="31" android:startY="30" android:endX="73" android:endY="72"
+                android:startColor="#FF8CC8FF" android:endColor="#FFF2C98E" />
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFF2C98E"
+        android:pathData="M71,64L72.8,69.2L78,71L72.8,72.8L71,78L69.2,72.8L64,71L69.2,69.2Z" />
+</vector>

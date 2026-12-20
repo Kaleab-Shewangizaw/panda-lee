@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sentinel_bg">#FF05070F</color>
+    <color name="sentinel_accent">#FF8CC8FF</color>
+</resources>

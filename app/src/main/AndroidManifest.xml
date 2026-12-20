@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+      Install-time permissions, plus three the user grants explicitly, each requested
+      only when the matching feature is turned on: notifications (Android 13+),
+      Usage access, and optionally exact alarms.
+    -->
+    <!-- Network type / validated internet for the status panel. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Wi-Fi radio on/off state. (SSID would need location: intentionally not requested.) -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Bluetooth adapter state on Android 10/11. Android 12+ needs no permission for on/off state. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <!-- Lets the launcher open the system uninstall dialog (user still confirms). -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- Required by AlarmClock.ACTION_SET_TIMER / SHOW_ALARMS intents (install-time). -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+
+    <!-- Focus timer: completion and limit notifications. Runtime permission on Android 13+,
+         requested the first time a timer, limit or goal is set. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Focus timer keeps running in a user-visible foreground service. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Held only while a focus session runs, until its end time, so it completes on time. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Screen time: read on-device usage events. Granted by the user in
+         Settings > Usage access; never granted by installing. -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <!-- Optional: on-time limit notifications. Off by default on Android 14+; without it
+         checks still run, just less precisely. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Voice commands: asked the first time you tap the microphone. Audio goes only to
+         the phone's speech recognizer (on-device where the phone supports it). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Re-arm limit checks after a reboot. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!--
+      Package visibility (Android 11+): we only need apps that expose a launcher
+      entry point. This narrow query replaces QUERY_ALL_PACKAGES.
+    -->
+    <queries>
+        <!-- Speech recognizer and text-to-speech engines (needed to find them on Android 11+). -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".SentinelApplication"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:enableOnBackInvokedCallback="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Sentinel">
+
+        <activity
+            android:name=".MainActivity"
+            android:clearTaskOnLaunch="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:resumeWhilePausing="true"
+            android:screenOrientation="sensorLandscape"
+            android:stateNotNeeded="true"
+            android:taskAffinity=""
+            android:windowSoftInputMode="adjustResize"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity">
+            <!--
+              Landscape-first workspace. sensorLandscape allows both landscape
+              directions. On Android 16+ large screens (smallest width >= 600dp)
+              the system may ignore orientation requests; the UI adapts instead.
+            -->
+
+            <!-- HOME + DEFAULT make this selectable as the device home app. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".data.timer.FocusTimerService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-started focus (Pomodoro) countdown that must finish on time and notify while the user works in other apps." />
+        </service>
+
+        <receiver
+            android:name=".data.usage.UsageCheckReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.kalx.sentinel.usage.CHECK" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
